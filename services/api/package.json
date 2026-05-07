@@ -1,0 +1,32 @@
+{
+  "name": "@cupomteca/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:reset": "tsx scripts/reset.ts"
+  },
+  "dependencies": {
+    "@cupomteca/types": "workspace:*",
+    "@hono/trpc-server": "0.3.4",
+    "@trpc/server": "11.0.0",
+    "drizzle-orm": "0.37.0",
+    "hono": "4.6.16",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20241218.0",
+    "@types/pg": "^8.20.0",
+    "drizzle-kit": "0.29.1",
+    "pg": "^8.20.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "vitest": "2.1.8",
+    "wrangler": "3.99.0"
+  }
+}

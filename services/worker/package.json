@@ -1,0 +1,21 @@
+{
+  "name": "@cupomteca/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@cupomteca/types": "workspace:*",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20241218.0",
+    "typescript": "5.7.3",
+    "vitest": "2.1.8",
+    "wrangler": "3.99.0"
+  }
+}

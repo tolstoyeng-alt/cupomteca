@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cupomteca — Analista de Cupons Fiscais</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #05060a; font-family: 'Inter', -apple-system, system-ui, sans-serif; overflow: hidden; color: #fff; }
+  * { box-sizing: border-box; }
+  #root { height: 100vh; width: 100vw; }
+  button, input { font-family: inherit; }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="tokens.jsx"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="charts.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="logo.jsx"></script>
+<script type="text/babel" src="tab-capturar.jsx"></script>
+<script type="text/babel" src="tab-dashboard.jsx"></script>
+<script type="text/babel" src="tab-historico.jsx"></script>
+<script type="text/babel" src="tab-precos.jsx"></script>
+<script type="text/babel" src="tab-despensa.jsx"></script>
+<script type="text/babel" src="tab-insights.jsx"></script>
+
+<script type="text/babel">
+const TWEAKS = /*EDITMODE-BEGIN*/{
+  "accent": "champagne",
+  "defaultTab": 2
+}/*EDITMODE-END*/;
+
+const TABS = [
+  { id: 'capturar', label: 'Capturar', icon: Icon.camera, component: TabCapturar },
+  { id: 'dashboard', label: 'Dashboard', icon: Icon.target, component: TabDashboard },
+  { id: 'historico', label: 'Histórico', icon: Icon.clock, component: TabHistorico },
+  { id: 'precos', label: 'Preços', icon: Icon.trend, component: TabPrecos },
+  { id: 'despensa', label: 'Despensa', icon: Icon.cart, component: TabDespensa },
+  { id: 'insights', label: 'Insights', icon: Icon.sparkles, component: TabInsights },
+];
+
+const ACCENTS = {
+  champagne: { grad: 'linear-gradient(135deg, oklch(0.90 0.08 90), oklch(0.72 0.12 75))', solid: 'oklch(0.84 0.07 85)', glow: 'oklch(0.72 0.12 75 / 0.35)', text: '#1a1408' },
+  platinum:  { grad: 'linear-gradient(135deg, oklch(0.95 0.004 260), oklch(0.78 0.005 260))', solid: 'oklch(0.88 0.004 260)', glow: 'oklch(0.78 0.005 260 / 0.3)', text: '#0a0a12' },
+  copper:    { grad: 'linear-gradient(135deg, oklch(0.75 0.13 45), oklch(0.58 0.16 35))', solid: 'oklch(0.70 0.14 42)', glow: 'oklch(0.58 0.16 35 / 0.4)', text: '#1a0a04' },
+  jade:      { grad: 'linear-gradient(135deg, oklch(0.78 0.10 160), oklch(0.58 0.12 155))', solid: 'oklch(0.72 0.10 158)', glow: 'oklch(0.58 0.12 155 / 0.35)', text: '#04140a' },
+};
+
+function Logo({ size = 30, accent }) {
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: size * 0.26,
+      background: 'linear-gradient(160deg, oklch(0.18 0.006 260), oklch(0.08 0.004 260))',
+      border: '0.5px solid rgba(255,255,255,0.1)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      position: 'relative', overflow: 'hidden',
+      boxShadow: '0 4px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)',
+    }}>
+      <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="oklch(0.92 0.08 90)"/>
+            <stop offset="1" stopColor="oklch(0.72 0.12 75)"/>
+          </linearGradient>
+        </defs>
+        <path d="M5 3v18l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V3l-2 1.5L15 3l-2 1.5L11 3 9 4.5 7 3 5 4.5 5 3z" stroke="url(#logoGrad)" strokeWidth="1.4" strokeLinejoin="round" fill="none"/>
+        <circle cx="12" cy="11.5" r="2.2" fill="url(#logoGrad)"/>
+      </svg>
+    </div>
+  );
+}
+
+function App() {
+  const initial = (() => {
+    try { return parseInt(localStorage.getItem('acf-tab') ?? TWEAKS.defaultTab); } catch { return TWEAKS.defaultTab; }
+  })();
+  const [active, setActive] = React.useState(initial);
+  const [tweaksOpen, setTweaksOpen] = React.useState(false);
+  const [tweakValues, setTweakValues] = React.useState(TWEAKS);
+
+  React.useEffect(() => {
+    try { localStorage.setItem('acf-tab', String(active)); } catch {}
+  }, [active]);
+
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksOpen(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksOpen(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const updateTweak = (key, val) => {
+    setTweakValues(v => {
+      const next = { ...v, [key]: val };
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: val } }, '*');
+      return next;
+    });
+  };
+
+  const accent = ACCENTS[tweakValues.accent] || ACCENTS.champagne;
+
+  // Apply accent to TOKENS (champagne → primary)
+  React.useEffect(() => {
+    TOKENS.primary = accent.solid;
+    TOKENS.goldGrad = accent.grad;
+    TOKENS.champagne = accent.solid;
+  }, [tweakValues.accent]);
+
+  return (
+    <div style={{
+      height: '100vh', width: '100vw',
+      background: 'radial-gradient(ellipse at 50% -10%, oklch(0.18 0.01 260) 0%, oklch(0.06 0.003 260) 60%)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      position: 'relative', overflow: 'hidden',
+    }}>
+      {/* Ambient metallic glow */}
+      <div style={{
+        position: 'absolute', top: '-15%', left: '50%', transform: 'translateX(-50%)',
+        width: 800, height: 600, borderRadius: '50%',
+        background: `radial-gradient(ellipse, ${accent.glow} 0%, transparent 60%)`,
+        filter: 'blur(60px)', pointerEvents: 'none',
+      }}/>
+
+      {/* Subtle grain overlay */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E")`,
+        mixBlendMode: 'overlay', opacity: 0.15, pointerEvents: 'none',
+      }}/>
+
+      {/* Brand header */}
+      <div style={{
+        position: 'absolute', top: 28, left: 36,
+        display: 'flex', alignItems: 'center', gap: 12, zIndex: 10,
+      }}>
+        <Logo size={34} accent={accent}/>
+        <div>
+          <div style={{
+            fontFamily: '"Cormorant Garamond", serif', fontSize: 22, fontWeight: 600,
+            color: '#fff', letterSpacing: 0.3, lineHeight: 1, fontStyle: 'italic',
+          }}>Cupomteca</div>
+          <div style={{
+            fontFamily: 'Inter', fontSize: 9, fontWeight: 600, letterSpacing: 2.5,
+            color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginTop: 3,
+          }}>Spend Analysis · Premium</div>
+        </div>
+      </div>
+
+      {/* Right chrome */}
+      <div style={{
+        position: 'absolute', top: 28, right: 36,
+        color: 'rgba(255,255,255,0.4)',
+        fontFamily: 'Inter', fontSize: 10.5, fontWeight: 500, letterSpacing: 0.3,
+        display: 'flex', alignItems: 'center', gap: 10,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 12, border: '0.5px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.02)' }}>
+          <div style={{ width: 5, height: 5, borderRadius: 3, background: accent.solid, boxShadow: `0 0 6px ${accent.solid}` }}/>
+          Protótipo ao vivo
+        </div>
+      </div>
+
+      {/* Tab labels (left rail) */}
+      <div style={{
+        position: 'absolute', left: 36, top: '50%', transform: 'translateY(-50%)',
+        display: 'flex', flexDirection: 'column', gap: 4, zIndex: 2,
+      }}>
+        <div style={{ fontFamily: 'Inter', fontSize: 9, fontWeight: 700, letterSpacing: 2, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', padding: '0 14px 10px' }}>Navegação</div>
+        {TABS.map((T, i) => {
+          const isActive = i === active;
+          return (
+            <button key={T.id} onClick={() => setActive(i)} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '9px 14px', borderRadius: 10, border: 'none',
+              background: isActive ? 'rgba(255,255,255,0.05)' : 'transparent',
+              color: isActive ? '#fff' : 'rgba(255,255,255,0.45)',
+              cursor: 'pointer',
+              fontFamily: 'Inter', fontSize: 12.5, fontWeight: 500, letterSpacing: 0.1,
+              transition: 'all 0.2s ease', textAlign: 'left', minWidth: 180,
+              borderLeft: isActive ? `2px solid ${accent.solid}` : '2px solid transparent',
+            }}>
+              <span style={{ fontFamily: 'JetBrains Mono', fontSize: 10, color: isActive ? accent.solid : 'rgba(255,255,255,0.3)', fontWeight: 600 }}>
+                {String(i+1).padStart(2,'0')}
+              </span>
+              <span>{T.label}</span>
+            </button>
+          );
+        })}
+        <div style={{ marginTop: 18, padding: '12px 14px', borderRadius: 10, border: '0.5px solid rgba(255,255,255,0.08)', background: 'linear-gradient(160deg, rgba(255,255,255,0.03), transparent)' }}>
+          <div style={{ fontFamily: 'Inter', fontSize: 9, fontWeight: 700, letterSpacing: 1.8, color: accent.solid, textTransform: 'uppercase', marginBottom: 6 }}>Interação</div>
+          <div style={{ fontFamily: 'Inter', fontSize: 11, color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
+            Abas em carrossel. Use o tab bar no rodapé do device ou a lista ao lado.
+          </div>
+        </div>
+      </div>
+
+      {/* Device */}
+      <div style={{ position: 'relative', zIndex: 2 }}>
+        <IOSDevice width={402} height={874} dark={true}>
+          <div style={{ width: 402, height: '100%', position: 'relative', overflow: 'hidden' }}>
+            <div style={{
+              width: 402 * TABS.length, height: '100%',
+              display: 'flex', flexDirection: 'row',
+              transform: `translateX(-${active * 402}px)`,
+              transition: 'transform 0.42s cubic-bezier(0.32, 0.72, 0.24, 1)',
+            }}>
+              {TABS.map((T, i) => (
+                <div key={T.id} style={{ flex: '0 0 402px', width: 402, height: '100%', position: 'relative' }}>
+                  <T.component />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Floating bottom tab bar — obsidian glass */}
+          <div style={{
+            position: 'absolute', bottom: 18, left: '50%', transform: 'translateX(-50%)',
+            zIndex: 100, padding: 5,
+            borderRadius: 26,
+            background: 'rgba(12,14,22,0.75)',
+            backdropFilter: 'blur(40px) saturate(140%)',
+            WebkitBackdropFilter: 'blur(40px) saturate(140%)',
+            border: '0.5px solid rgba(255,255,255,0.08)',
+            boxShadow: '0 12px 36px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
+            display: 'flex', gap: 2,
+          }}>
+            {TABS.map((T, i) => {
+              const isActive = i === active;
+              return (
+                <button key={T.id} onClick={() => setActive(i)} style={{
+                  height: 40, padding: isActive ? '0 12px' : '0 9px',
+                  borderRadius: 20, border: 'none',
+                  background: isActive ? accent.grad : 'transparent',
+                  color: isActive ? accent.text : 'rgba(255,255,255,0.55)',
+                  cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: 5,
+                  transition: 'all 0.25s ease',
+                  boxShadow: isActive ? `0 3px 14px ${accent.glow}` : 'none',
+                }}>
+                  {T.icon(isActive ? accent.text : 'rgba(255,255,255,0.55)', 14)}
+                  {isActive && (
+                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: -0.1 }}>{T.label}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Page dots */}
+          <div style={{
+            position: 'absolute', top: 52, left: 0, right: 0,
+            display: 'flex', justifyContent: 'center', gap: 4, zIndex: 100,
+            pointerEvents: 'none',
+          }}>
+            {TABS.map((_, i) => (
+              <div key={i} style={{
+                width: i === active ? 14 : 4, height: 3, borderRadius: 2,
+                background: i === active ? accent.solid : 'rgba(255,255,255,0.2)',
+                transition: 'width 0.25s ease, background 0.25s ease',
+              }}/>
+            ))}
+          </div>
+        </IOSDevice>
+      </div>
+
+      {/* Tweaks panel */}
+      {tweaksOpen && (
+        <div style={{
+          position: 'absolute', bottom: 28, right: 28, zIndex: 1000,
+          width: 280, padding: 18,
+          background: 'linear-gradient(160deg, oklch(0.18 0.006 260), oklch(0.10 0.004 260))',
+          border: '0.5px solid rgba(255,255,255,0.12)',
+          borderRadius: 18,
+          boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+          color: '#fff', fontFamily: 'Inter',
+        }}>
+          <div style={{ position: 'absolute', top: 0, left: 18, right: 18, height: 1, background: `linear-gradient(90deg, transparent, ${accent.solid}66, transparent)` }}/>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div>
+              <div style={{ fontFamily: 'Cormorant Garamond', fontStyle: 'italic', fontSize: 16, fontWeight: 600, letterSpacing: 0.2 }}>Ajustes</div>
+              <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: 1.5, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginTop: 2 }}>Tweaks</div>
+            </div>
+            <button onClick={() => { setTweaksOpen(false); window.parent.postMessage({type:'__edit_mode_dismissed'},'*'); }} style={{
+              width: 22, height: 22, borderRadius: 11, border: '0.5px solid rgba(255,255,255,0.15)',
+              background: 'rgba(255,255,255,0.04)', color: '#fff', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>{Icon.x('#fff', 11)}</button>
+          </div>
+
+          {/* Accent */}
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: accent.solid, letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 8 }}>Acabamento metálico</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              {Object.entries(ACCENTS).map(([k, v]) => (
+                <button key={k} onClick={() => updateTweak('accent', k)} style={{
+                  padding: '10px 12px', borderRadius: 10,
+                  border: '0.5px solid ' + (tweakValues.accent === k ? v.solid : 'rgba(255,255,255,0.1)'),
+                  background: tweakValues.accent === k ? 'rgba(255,255,255,0.04)' : 'transparent',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
+                  textAlign: 'left',
+                }}>
+                  <div style={{ width: 16, height: 16, borderRadius: 8, background: v.grad, boxShadow: '0 1px 3px rgba(0,0,0,0.5)' }}/>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', textTransform: 'capitalize' }}>{k}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Default tab */}
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: accent.solid, letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 8 }}>Aba inicial</div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              {TABS.map((T, i) => (
+                <button key={T.id} onClick={() => updateTweak('defaultTab', i)} style={{
+                  flex: 1, height: 28, borderRadius: 8,
+                  border: '0.5px solid ' + (tweakValues.defaultTab === i ? accent.solid : 'rgba(255,255,255,0.1)'),
+                  background: tweakValues.defaultTab === i ? accent.grad : 'transparent',
+                  color: tweakValues.defaultTab === i ? accent.text : '#fff',
+                  cursor: 'pointer', fontFamily: 'JetBrains Mono', fontSize: 10, fontWeight: 700,
+                }}>{String(i+1).padStart(2,'0')}</button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', lineHeight: 1.5, letterSpacing: 0.1 }}>
+            Tweaks persistem no arquivo. Use o toggle do editor para abrir/fechar.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
