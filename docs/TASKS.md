@@ -96,19 +96,61 @@ Adicione seed de desenvolvimento:
 Scripts: `pnpm db:migrate` roda migrations; `pnpm db:seed` roda seeds; `pnpm db:reset` recria do zero.
 ```
 
-### T003 · Autenticação com Clerk
+### T003 · Autenticação com Supabase Auth
 
 ```
-Integre Clerk no app Expo:
-- Google + Apple + email/senha
-- Sincronização de usuários com Supabase via webhook (criar users.ts webhook handler em services/api)
-- Tela de login em app/(auth)/login.tsx seguindo a identidade visual do protótipo (paleta Obsidian)
-- Proteção de rotas: redirecionar para /login se não autenticado
+Integre Supabase Auth no app Expo.
 
-Use clerk-expo (não @clerk/clerk-react).
-Mantenha sessão em SecureStore.
+STACK DE BIBLIOTECAS (oficial Supabase para Expo):
+- @supabase/supabase-js    — cliente principal
+- expo-secure-store        — persistência de sessão
+- expo-auth-session        — fluxo OAuth (Google / Apple)
+- expo-crypto              — geração de code verifier PKCE
 
-IMPORTANTE: o trigger users_create_economia_config em 0006_triggers.sql cria a economia_config automaticamente quando um user é criado pelo webhook do Clerk.
+Implementar auth.storage customizado usando SecureStore (pattern do quickstart
+oficial do Supabase para React Native).
+
+O QUE IMPLEMENTAR:
+
+1. Migration 0007_supabase_auth_sync.sql (ver arquivo em services/api/migrations/).
+   Rodar ANTES de qualquer cadastro: cria trigger on_auth_user_created e remove
+   a coluna clerk_id que não existe mais.
+
+2. Tela de login em app/(auth)/login.tsx com 3 botões:
+   - "Entrar com Google"  (expo-auth-session + OAuth do Supabase)
+   - "Entrar com Apple"   (expo-auth-session + OAuth do Supabase)
+   - "Entrar com email"   (magic link via supabase.auth.signInWithOtp)
+   Seguir a paleta Obsidian do protótipo.
+
+3. Proteção de rotas: hook useSession local que envolve
+   supabase.auth.onAuthStateChange; redirecionar para /login se session === null.
+
+4. Configurar deep linking em app.json:
+   { "expo": { "scheme": "cupomteca" } }
+   Callback URL gerada: cupomteca://auth/callback
+
+PASSOS MANUAIS (usuário executa — Claude guia mas não tem acesso):
+Consultar docs/auth-setup.md para a sequência completa. Resumo:
+  a) Supabase Dashboard → Auth → URL Configuration → Redirect URLs:
+     adicionar cupomteca://auth/callback
+  b) Google Cloud Console → OAuth 2.0 → Authorized redirect URIs:
+     adicionar https://<project>.supabase.co/auth/v1/callback
+  c) Apple Developer → Sign in with Apple → Service ID:
+     mesmo redirect URI do Supabase acima
+
+Criar docs/auth-setup.md documentando cada passo com indicação de onde clicar
+em cada console (Google, Apple, Supabase Dashboard).
+
+IMPORTANTE: o trigger create_economia_config_for_new_user em 0006_triggers.sql
+dispara sobre public.users — continua funcionando sem nenhuma alteração, pois
+o trigger on_auth_user_created de 0007 garante que a linha em public.users
+seja criada antes.
+
+VALIDAÇÃO:
+- expo start → login com Google → redireciona para cupomteca://auth/callback
+- Sessão persistida em SecureStore (sobrevive a kill do app)
+- Rota protegida abre sem redirecionar quando autenticado
+- Rota protegida redireciona para /login quando sessão é null
 ```
 
 ### T004 · API base com tRPC

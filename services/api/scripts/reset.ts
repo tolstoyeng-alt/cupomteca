@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { Client } from 'pg'
 
 // Recria o schema do zero. NUNCA execute em produção.

@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { Client } from 'pg'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'

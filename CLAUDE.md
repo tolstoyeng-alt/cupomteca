@@ -38,8 +38,8 @@ App mobile que transforma cupons fiscais (NFC-e) em inteligência financeira e d
 | UI | Componentes próprios em `packages/ui` | Baseados nos tokens do protótipo |
 | Estado | Zustand + TanStack Query | Zustand para UI, Query para server state |
 | Backend | Hono + tRPC | Deploy em Cloudflare Workers |
-| DB | Postgres via Supabase | Row-Level Security obrigatório |
-| Auth | Clerk | Login com Google/Apple/email |
+| DB | Postgres via Supabase | Row-Level Security obrigatório; Supabase Cloud (sa-east-1) desde o MVP |
+| Auth | Supabase Auth | Google + Apple + magic link; auth.uid() nativo no RLS, sem mapeamento externo |
 | Storage | Supabase Storage | Fotos dos cupons |
 | Monorepo | Turborepo + pnpm | — |
 | Linting | Biome | Substitui ESLint + Prettier |
@@ -143,7 +143,7 @@ pnpm check                      # biome check --write
 
 ## Guardrails para o Claude Code
 
-1. **Não altere a stack** (Expo, Hono, Supabase, Clerk) sem discutir primeiro.
+1. **Não altere a stack** (Expo, Hono, Supabase, Supabase Auth) sem discutir primeiro.
 2. **Não toque em `design-ref/`.** É read-only — referência visual das 6 abas.
 3. **Sempre leia a spec da tela** em `docs/screens/<tela>.md` antes de implementar. Para a Despensa, ler também `docs/PRD-despensa-inteligente.md`.
 4. **Parsers de NFC-e precisam de teste antes da implementação** (TDD). O parser do MVP é **MG (Minas Gerais)** — `parseMG` em `services/nfce-parser/`. Fixtures em `fixtures/mg/*.html`. Adicione 3+ páginas reais de NFC-e mineira antes de implementar.

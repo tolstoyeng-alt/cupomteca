@@ -3,50 +3,56 @@
 #   docker compose up -d        # sobe tudo em background
 #   docker compose exec dev bash   # entra no container de dev
 #   docker compose down -v      # derruba tudo e apaga volumes (reset total)
+#
+# NOTA (2026-05-07): serviços postgres e dev comentados.
+# Banco principal migrado para Supabase Cloud (sa-east-1).
+# Para reativar o Postgres local (ex.: testes E2E offline), remova os comentários abaixo.
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: cupomteca_postgres
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: cupomteca
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+# Desativado — banco principal migrado para Supabase Cloud (2026-05-07)
+#  postgres:
+#    image: postgres:16-alpine
+#    container_name: cupomteca_postgres
+#    environment:
+#      POSTGRES_USER: postgres
+#      POSTGRES_PASSWORD: postgres
+#      POSTGRES_DB: cupomteca
+#    ports:
+#      - "5432:5432"
+#    volumes:
+#      - postgres_data:/var/lib/postgresql/data
+#    healthcheck:
+#      test: ["CMD-SHELL", "pg_isready -U postgres"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 5
 
-  dev:
-    image: node:20-alpine
-    container_name: cupomteca_dev
-    working_dir: /workspace
-    volumes:
-      - .:/workspace
-      - node_modules:/workspace/node_modules
-      - pnpm_store:/root/.pnpm-store
-    environment:
-      DATABASE_URL: postgres://postgres:postgres@postgres:5432/cupomteca
-      NODE_ENV: development
-    depends_on:
-      postgres:
-        condition: service_healthy
-    command: >
-      sh -c "
-        npm install -g pnpm@9 &&
-        echo 'Container ready. Use: docker compose exec dev bash' &&
-        tail -f /dev/null
-      "
-    ports:
-      - "8081:8081"   # Expo Metro
-      - "19000:19000" # Expo dev server
-      - "19001:19001" # Expo dev tools
-      - "8787:8787"   # Wrangler (Cloudflare Workers local)
+# Desativado — banco principal migrado para Supabase Cloud (2026-05-07)
+#  dev:
+#    image: node:20-alpine
+#    container_name: cupomteca_dev
+#    working_dir: /workspace
+#    volumes:
+#      - .:/workspace
+#      - node_modules:/workspace/node_modules
+#      - pnpm_store:/root/.pnpm-store
+#    environment:
+#      DATABASE_URL: postgres://postgres:postgres@postgres:5432/cupomteca
+#      NODE_ENV: development
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#    command: >
+#      sh -c "
+#        npm install -g pnpm@9 &&
+#        echo 'Container ready. Use: docker compose exec dev bash' &&
+#        tail -f /dev/null
+#      "
+#    ports:
+#      - "8081:8081"   # Expo Metro
+#      - "19000:19000" # Expo dev server
+#      - "19001:19001" # Expo dev tools
+#      - "8787:8787"   # Wrangler (Cloudflare Workers local)
 
 volumes:
   postgres_data:
