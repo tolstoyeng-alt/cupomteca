@@ -18,3 +18,5 @@ coverage/
 *.tsbuildinfo
 .next/
 .vercel/
+.claude/
+.claude/settings.local.json
